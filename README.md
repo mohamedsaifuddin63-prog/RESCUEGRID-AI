@@ -48,3 +48,11 @@ RNS Institute of Technology
 ---
 
 RESCUEGRID AI — Right Help. Right Place. Right Time.
+## Project Screenshots
+
+### Main Dashboard
+![RESCUEGRID AI Dashboard](<Screenshot 2027-01-01 175814.png>)
+
+### Emergency Request and Resource Details
+![Emergency Resource Details](<Screenshot 2027-01-01 175845.png>)
+
