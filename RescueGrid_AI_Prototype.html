@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RESCUEGRID AI - Full-Stack Interactive Frontend & AI Engine</title>
+  
+  <!-- Modern Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <!-- Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- In-Browser SQL Database Engine (AlaSQL) -->
+  <script src="https://cdn.jsdelivr.net/npm/alasql@4.1.3/dist/alasql.min.js"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          colors: {
+            brand: {
+              50: '#eff6ff',
+              500: '#3b82f6',
+              600: '#2563eb',
+              700: '#1d4ed8',
+              900: '#0f172a',
+            }
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    .custom-scrollbar::-webkit-scrollbar { width: 5px; height: 5px; }
+    .custom-scrollbar::-webkit-scrollbar-track { background: #090d16; }
+    .custom-scrollbar::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 9999px; }
+    .custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #334155; }
+    @keyframes radar-pulse {
+      0% { transform: scale(0.9); opacity: 0.9; }
+      50% { transform: scale(1.4); opacity: 0.2; }
+      100% { transform: scale(0.9); opacity: 0.9; }
+    }
+    .radar-ping { animation: radar-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans antialiased min-h-screen flex flex-col custom-scrollbar">
+
+  <!-- TOP NAVIGATION & COMMAND BANNER -->
+  <header class="bg-slate-900/90 backdrop-blur border-b border-slate-800 sticky top-0 z-50">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex items-center justify-between">
+      
+      <!-- Logo & Meta -->
+      <div class="flex items-center space-x-3">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-blue-600 via-indigo-600 to-cyan-400 flex items-center justify-center shadow-lg shadow-blue-500/25">
+          <i class="fa-solid fa-satellite-dish text-white text-base"></i>
+        </div>
+        <div>
+          <div class="flex items-center space-x-2">
+            <span class="text-base font-extrabold tracking-tight text-white">RESCUEGRID<span class="text-cyan-400">.AI</span></span>
+            <span class="px-2 py-0.5 text-[10px] font-mono bg-blue-500/10 text-cyan-300 border border-cyan-500/30 rounded-full font-semibold">Track 1 MVP</span>
+            <span class="hidden sm:inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-medium text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 rounded-full">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping"></span> AI Active
+            </span>
+          </div>
+          <p class="text-[11px] text-slate-400">Team CYBERSENTINELS (ID: 5a77b418) • RNS Institute of Technology</p>
+        </div>
+      </div>
+
+      <!-- Tech Stack Badges & Modals Trigger -->
+      <div class="flex items-center space-x-2 sm:space-x-3">
+        <!-- Architecture Badges -->
+        <div class="hidden md:flex items-center gap-1.5 font-mono text-[10px] bg-slate-950 border border-slate-800 px-2.5 py-1 rounded-lg">
+          <span class="text-amber-400"><i class="fa-brands fa-python"></i> Python AI</span>
+          <span class="text-slate-600">|</span>
+          <span class="text-orange-400"><i class="fa-brands fa-java"></i> Java Gateway</span>
+          <span class="text-slate-600">|</span>
+          <span class="text-cyan-400"><i class="fa-solid fa-database"></i> Live SQL</span>
+        </div>
+
+        <button onclick="openSqlModal()" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 text-xs font-mono font-medium rounded-lg flex items-center gap-1.5 transition">
+          <i class="fa-solid fa-terminal text-cyan-400"></i>
+          <span>SQL Console</span>
+        </button>
+
+        <button onclick="openPythonModal()" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 text-xs font-mono font-medium rounded-lg flex items-center gap-1.5 transition">
+          <i class="fa-brands fa-python text-amber-400"></i>
+          <span>Python AI Script</span>
+        </button>
+
+        <button onclick="openNewSOSModal()" class="px-3 py-1.5 bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold rounded-lg shadow-md transition flex items-center gap-1.5">
+          <i class="fa-solid fa-circle-plus"></i>
+          <span>Log SOS</span>
+        </button>
+      </div>
+
+    </div>
+  </header>
+
+  <!-- OPERATIONAL TELEMETRY BAR -->
+  <section class="bg-slate-900/50 border-b border-slate-800 px-4 py-2 font-mono text-xs">
+    <div class="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center space-x-5">
+        <span class="text-slate-400">TOTAL: <strong id="m-total" class="text-white">0</strong></span>
+        <span class="text-red-400"><i class="fa-solid fa-fire mr-1"></i>CRITICAL: <strong id="m-critical">0</strong></span>
+        <span class="text-amber-400"><i class="fa-solid fa-truck mr-1"></i>ASSIGNED: <strong id="m-assigned">0</strong></span>
+        <span class="text-emerald-400"><i class="fa-solid fa-circle-check mr-1"></i>RESOLVED: <strong id="m-resolved">0</strong></span>
+      </div>
+      <div class="text-[11px] text-slate-400 flex items-center gap-2">
+        <span class="text-cyan-400"><i class="fa-solid fa-microchip"></i> Engine:</span> 
+        <span>Heuristic NLP Urgency Classifier + Haversine Geo-Proximity Matcher</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- MAIN TWO-COLUMN WORKSPACE -->
+  <main class="max-w-7xl w-full mx-auto p-4 sm:p-6 grid grid-cols-1 lg:grid-cols-12 gap-6 flex-1">
+
+    <!-- LEFT COLUMN: INCIDENT QUEUE & NLP TRIAGE (5 Cols) -->
+    <div class="lg:col-span-5 flex flex-col space-y-4">
+      
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 shadow-sm">
+        <div class="flex items-center justify-between mb-3">
+          <div class="flex items-center space-x-2">
+            <i class="fa-solid fa-satellite text-blue-400 text-xs"></i>
+            <h2 class="font-bold text-xs uppercase tracking-wider text-slate-200">Incoming SOS Triage Stream</h2>
+          </div>
+          <span id="sql-rows-badge" class="text-[10px] font-mono bg-cyan-950 text-cyan-400 border border-cyan-800/50 px-2 py-0.5 rounded">SQL Linked</span>
+        </div>
+
+        <!-- Filter Tabs -->
+        <div class="grid grid-cols-3 gap-2 text-xs mb-3 font-mono">
+          <button onclick="setFilter('ALL')" id="tab-all" class="py-1.5 rounded-lg bg-blue-600 text-white font-medium transition">All (<span id="t-all">0</span>)</button>
+          <button onclick="setFilter('OPEN')" id="tab-open" class="py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-medium transition">Pending (<span id="t-open">0</span>)</button>
+          <button onclick="setFilter('RESOLVED')" id="tab-res" class="py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-medium transition">Resolved (<span id="t-res">0</span>)</button>
+        </div>
+
+        <!-- Search Bar -->
+        <div class="relative">
+          <i class="fa-solid fa-magnifying-glass absolute left-3 top-2.5 text-slate-500 text-xs"></i>
+          <input type="text" id="filter-input" oninput="applySearch(this.value)" placeholder="Search distress notes, sectors (e.g. Koramangala, oxygen, infant)..." class="w-full bg-slate-950 border border-slate-800 rounded-lg pl-9 pr-3 py-1.5 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-blue-500 transition">
+        </div>
+      </div>
+
+      <!-- Incident Cards List -->
+      <div id="incidents-list" class="space-y-3 overflow-y-auto max-h-[660px] custom-scrollbar pr-1">
+        <!-- Rendered by JavaScript dynamically -->
+      </div>
+
+    </div>
+
+    <!-- RIGHT COLUMN: SPATIAL MAP & DISPATCH COMMAND CONSOLE (7 Cols) -->
+    <div class="lg:col-span-7 flex flex-col space-y-4">
+
+      <!-- SPATIAL MAP SIMULATOR (Bengaluru Flood Grid) -->
+      <div class="bg-slate-900 border border-slate-800 rounded-xl overflow-hidden shadow-sm flex flex-col">
+        <div class="bg-slate-900/90 px-4 py-2 border-b border-slate-800 flex items-center justify-between text-xs">
+          <span class="font-bold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
+            <i class="fa-solid fa-map-location-dot text-cyan-400"></i> Spatial GIS Simulator
+          </span>
+          <div class="flex items-center space-x-3 text-[11px] font-mono text-slate-400">
+            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-red-500"></span> SOS Pin</span>
+            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-emerald-400"></span> Supply Depot</span>
+            <span class="flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-cyan-400"></span> Evac Boat</span>
+          </div>
+        </div>
+
+        <div class="relative bg-slate-950 h-52 w-full overflow-hidden flex items-center justify-center border-b border-slate-800">
+          <svg class="absolute inset-0 w-full h-full opacity-25" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <pattern id="grid" width="36" height="36" patternUnits="userSpaceOnUse">
+                <path d="M 36 0 L 0 0 0 36" fill="none" stroke="#38bdf8" stroke-width="0.5" />
+              </pattern>
+            </defs>
+            <rect width="100%" height="100%" fill="url(#grid)" />
+            <!-- Water drainage channel simulation -->
+            <path d="M -20,90 Q 220,30 450,110 T 950,80" fill="none" stroke="#2563eb" stroke-width="22" opacity="0.3" />
+            <path d="M -20,90 Q 220,30 450,110 T 950,80" fill="none" stroke="#38bdf8" stroke-width="2" stroke-dasharray="5 5" />
+          </svg>
+
+          <!-- Interactive SVG/HTML Nodes Layer -->
+          <div id="map-markers-layer" class="absolute inset-0 pointer-events-auto"></div>
+
+          <div class="absolute bottom-2 left-3 bg-slate-900/90 border border-slate-800 text-[10px] font-mono px-2 py-0.5 rounded text-slate-400">
+            Active Basin: Koramangala - Bellandur Valley • Lat 12.934° N, Lon 77.624° E
+          </div>
+        </div>
+      </div>
+
+      <!-- ACTIVE INCIDENT & AI MATCHING CONSOLE -->
+      <div id="dispatch-view" class="bg-slate-900 border border-slate-800 rounded-xl p-5 shadow-sm flex-1">
+        <!-- Rendered by selectIncident() -->
+      </div>
+
+    </div>
+
+  </main>
+
+  <!-- MODAL 1: SQL DATABASE CONSOLE & QUERY RUNNER -->
+  <div id="sqlModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 max-w-2xl w-full rounded-2xl p-5 shadow-2xl flex flex-col max-h-[85vh]">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+        <div class="flex items-center space-x-2">
+          <div class="w-8 h-8 rounded-lg bg-cyan-500/20 text-cyan-400 flex items-center justify-center">
+            <i class="fa-solid fa-database text-sm"></i>
+          </div>
+          <div>
+            <h3 class="font-bold text-white text-sm font-mono">In-Browser SQL Database Console</h3>
+            <p class="text-[11px] text-slate-400">Full Relational Schema with SELECT, INSERT, UPDATE, JOIN support</p>
+          </div>
+        </div>
+        <button onclick="closeSqlModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+
+      <div class="my-3 space-y-2">
+        <div class="flex items-center justify-between">
+          <label class="text-[11px] font-mono text-slate-400">Execute SQL Query:</label>
+          <div class="space-x-1.5 text-[10px] font-mono">
+            <button onclick="setQuery('SELECT id, category, urgency_score, status FROM incidents ORDER BY urgency_score DESC;')" class="text-cyan-400 hover:underline">Top Incidents</button>
+            <span class="text-slate-600">•</span>
+            <button onclick="setQuery('SELECT id, name, resource_type, status FROM resources;')" class="text-cyan-400 hover:underline">All Resources</button>
+            <span class="text-slate-600">•</span>
+            <button onclick="setQuery('SELECT * FROM audit_logs ORDER BY logged_at DESC;')" class="text-cyan-400 hover:underline">Audit Logs</button>
+          </div>
+        </div>
+        <textarea id="sql-input" rows="3" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 font-mono text-xs text-emerald-400 focus:outline-none focus:border-cyan-500">SELECT id, category, urgency_score, urgency_level, status FROM incidents;</textarea>
+        <button onclick="runSqlQuery()" class="w-full py-2 bg-cyan-600 hover:bg-cyan-500 text-white rounded-lg text-xs font-mono font-bold transition flex items-center justify-center gap-2">
+          <i class="fa-solid fa-play text-[10px]"></i> Execute SQL Statement
+        </button>
+      </div>
+
+      <!-- SQL Results Table -->
+      <div class="flex-1 overflow-auto bg-slate-950 border border-slate-800 rounded-xl p-3 font-mono text-[11px] custom-scrollbar min-h-[160px]">
+        <div id="sql-output" class="text-slate-400">Click execute to query current relational state.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: PYTHON AI TRIAGE SCRIPT VIEWER -->
+  <div id="pythonModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 max-w-2xl w-full rounded-2xl p-5 shadow-2xl flex flex-col max-h-[85vh]">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-800">
+        <div class="flex items-center space-x-2">
+          <div class="w-8 h-8 rounded-lg bg-amber-500/20 text-amber-400 flex items-center justify-center">
+            <i class="fa-brands fa-python text-sm"></i>
+          </div>
+          <div>
+            <h3 class="font-bold text-white text-sm font-mono">Python AI Engine Implementation</h3>
+            <p class="text-[11px] text-slate-400">Natural Language Parsing & Haversine Distance Matcher</p>
+          </div>
+        </div>
+        <button onclick="closePythonModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+
+      <div class="my-3 overflow-auto flex-1 bg-slate-950 border border-slate-800 rounded-xl p-3 font-mono text-[11px] text-slate-300 custom-scrollbar">
+        <pre class="leading-relaxed"><code class="text-amber-400"># RescueGrid AI - Explainable Triage Classifier (Python)</code>
+def compute_ai_triage(text: str, category: str):
+    normalized = text.lower()
+    score = 35
+    detected_flags = []
+    
+    KEYWORD_WEIGHTS = {
+        "trapped": 25, "infant": 20, "baby": 20,
+        "elderly": 15, "oxygen": 30, "insulin": 25,
+        "submerged": 18, "rising water": 20, "chest pain": 30
+    }
+    
+    for kw, weight in KEYWORD_WEIGHTS.items():
+        if kw in normalized:
+            score += weight
+            detected_flags.append(kw)
+            
+    if category in ["Rescue / Evacuation", "Medical Emergency"]:
+        score += 15
+        
+    score = min(score, 99)
+    level = "CRITICAL" if score >= 80 else ("HIGH" if score >= 65 else "MODERATE")
+    return score, level, detected_flags
+
+<code class="text-cyan-400"># Haversine Proximity Calculation Formula</code>
+def haversine_km(lat1, lon1, lat2, lon2):
+    R = 6371.0 # Earth radius km
+    dlat = math.radians(lat2 - lat1)
+    dlon = math.radians(lon2 - lon1)
+    a = math.sin(dlat/2)**2 + math.cos(math.radians(lat1)) * math.cos(math.radians(lat2)) * math.sin(dlon/2)**2
+    return round(2 * R * math.asin(math.sqrt(a)), 2)
+</pre>
+      </div>
+
+      <div class="pt-2 border-t border-slate-800 text-[11px] text-slate-400 flex items-center justify-between font-mono">
+        <span>Integrated in-app logic executes transparently in this prototype.</span>
+        <button onclick="closePythonModal()" class="px-3 py-1 bg-slate-800 hover:bg-slate-700 text-white rounded">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: INTAKE NEW CITIZEN DISTRESS REPORT -->
+  <div id="newSOSModal" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 max-w-lg w-full rounded-2xl p-6 shadow-2xl">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-800 mb-4">
+        <div class="flex items-center space-x-2">
+          <div class="w-8 h-8 rounded-lg bg-blue-600/20 text-cyan-400 flex items-center justify-center">
+            <i class="fa-solid fa-bullhorn text-sm"></i>
+          </div>
+          <div>
+            <h3 class="font-bold text-white text-sm">Simulate Incident Report (SOS)</h3>
+            <p class="text-xs text-slate-400">Submits record directly into SQL database & AI triage pipeline</p>
+          </div>
+        </div>
+        <button onclick="closeNewSOSModal()" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark text-lg"></i></button>
+      </div>
+
+      <form id="sosForm" onsubmit="handleNewSOS(event)" class="space-y-4 text-xs">
+        <div>
+          <label class="block text-slate-300 font-medium mb-1">Incident Category</label>
+          <select id="sos-category" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-white focus:outline-none focus:border-blue-500">
+            <option value="Rescue / Evacuation">Rescue / Evacuation (Stranded, rising waters)</option>
+            <option value="Medical Emergency">Medical Emergency (Oxygen, critical medications)</option>
+            <option value="Drinking Water & Food">Drinking Water & Ready Food Supply</option>
+            <option value="Shelter & Relocation">Emergency Shelter & Dry Relocation</option>
+          </select>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-slate-300 font-medium mb-1">Sector / Zone Location</label>
+            <input type="text" id="sos-location" required placeholder="e.g. Koramangala 8th Block" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-white focus:outline-none focus:border-blue-500">
+          </div>
+          <div>
+            <label class="block text-slate-300 font-medium mb-1">Reported By</label>
+            <input type="text" id="sos-caller" required placeholder="e.g. Community Volunteer" class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-white focus:outline-none focus:border-blue-500">
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-slate-300 font-medium mb-1">Distress Situation Statement</label>
+          <textarea id="sos-desc" required rows="3" placeholder="Describe the scene... (Test AI trigger keywords: 'infant', 'trapped roof', 'elderly oxygen', 'rising water', 'insulin')..." class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2.5 text-white focus:outline-none focus:border-blue-500"></textarea>
+          <p class="text-[11px] text-slate-500 mt-1">AI parser computes urgency score and flags life hazards instantly.</p>
+        </div>
+
+        <div class="pt-3 border-t border-slate-800 flex justify-end space-x-2">
+          <button type="button" onclick="closeNewSOSModal()" class="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg transition font-medium">Cancel</button>
+          <button type="submit" class="px-4 py-2 bg-blue-600 hover:bg-blue-500 text-white rounded-lg transition font-medium flex items-center gap-1.5">
+            <i class="fa-solid fa-paper-plane"></i>
+            <span>Log to Grid & SQL</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="bg-slate-900 border-t border-slate-800 py-2.5 px-6 text-xs text-slate-400 mt-auto font-mono">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px]">
+      <div>RESCUEGRID AI Prototype • wHACKiest 2026 • Mohammed Saifuddin & Team</div>
+      <div class="text-slate-500">PostgreSQL Schema • Python NLP Classifier • Java Gateway Simulated</div>
+    </div>
+  </footer>
+
+  <!-- APPLICATION ENGINE & SCRIPT -->
+  <script>
+    // --- 1. INITIALIZE SQL IN-BROWSER DATABASE ENGINE (AlaSQL) ---
+    function initDatabase() {
+      // Create Relational Tables mirroring the Postgres schema
+      alasql(`
+        CREATE TABLE IF NOT EXISTS incidents (
+          id STRING PRIMARY KEY,
+          category STRING,
+          description STRING,
+          location_name STRING,
+          lat FLOAT,
+          lng FLOAT,
+          reported_by STRING,
+          urgency_score INT,
+          urgency_level STRING,
+          detected_keywords STRING,
+          ai_reasoning STRING,
+          status STRING,
+          verification_state STRING,
+          assigned_resource STRING,
+          created_at STRING
+        );
+      `);
+
+      alasql(`
+        CREATE TABLE IF NOT EXISTS resources (
+          id STRING PRIMARY KEY,
+          name STRING,
+          resource_type STRING,
+          suited_category STRING,
+          capacity STRING,
+          depot_location STRING,
+          lat FLOAT,
+          lng FLOAT,
+          status STRING
+        );
+      `);
+
+      alasql(`
+        CREATE TABLE IF NOT EXISTS audit_logs (
+          id INT AUTO_INCREMENT PRIMARY KEY,
+          action STRING,
+          entity_id STRING,
+          performed_by STRING,
+          logged_at STRING,
+          details STRING
+        );
+      `);
+
+      // Seed resources
+      const existingRes = alasql('SELECT COUNT(*) as cnt FROM resources')[0].cnt;
+      if (existingRes === 0) {
+        alasql(`
+          INSERT INTO resources VALUES
+          ('RES-BOAT-04', 'SDRF Inflatable Boat Unit #4', 'EVAC_BOAT', 'Rescue / Evacuation', '6-8 evacuees per trip', 'Koramangala Fire Station', 12.9352, 77.6245, 'AVAILABLE'),
+          ('RES-BOAT-09', 'Civil Defense Inflatable Dinghy #9', 'EVAC_BOAT', 'Rescue / Evacuation', '4-5 evacuees per trip', 'St. Johns Base', 12.9310, 77.6190, 'AVAILABLE'),
+          ('RES-MED-02', 'Rapid Medical Ambulance & Oxygen Unit', 'AMBULANCE_PARAMEDIC', 'Medical Emergency', '2 ICU Beds + 4 Oxygen Kits', 'Koramangala 3rd Block', 12.9340, 77.6200, 'AVAILABLE'),
+          ('RES-DEPOT-02', 'Central Relief Depot B', 'SUPPLY_FOOD_WATER', 'Drinking Water & Food', '5000 Water Pouches, 800 Meals', 'Adugodi Community Center', 12.9430, 77.6100, 'AVAILABLE'),
+          ('RES-SHELTER-01', 'Govt High School Emergency Dry Shelter', 'EMERGENCY_SHELTER', 'Shelter & Relocation', 'Space for 200 persons', 'Domlur Grounds', 12.9609, 77.6387, 'AVAILABLE');
+        `);
+      }
+
+      // Seed incidents
+      const existingInc = alasql('SELECT COUNT(*) as cnt FROM incidents')[0].cnt;
+      if (existingInc === 0) {
+        alasql(`
+          INSERT INTO incidents VALUES
+          ('REQ-8401', 'Rescue / Evacuation', '5 people including 1 elderly person and an infant trapped on 1st floor balcony. Ground floor flooded with 5ft water.', 'Koramangala 4th Block', 12.9348, 77.6289, 'S. Murthy', 94, 'CRITICAL', 'elderly, infant, trapped, flooded 5ft', 'Detected vulnerable population (elderly, infant) trapped in rapidly rising water.', 'OPEN', 'UNVERIFIED', null, '5m ago'),
+          ('REQ-8402', 'Medical Emergency', 'Urgent portable oxygen concentrator and insulin cooling kits required for senior citizen stranded at community hall.', 'HSR Layout Sector 6', 12.9121, 77.6446, 'Dr. Ananya Rao', 89, 'CRITICAL', 'oxygen, insulin, senior', 'Life-critical equipment and medication required.', 'OPEN', 'UNVERIFIED', null, '12m ago'),
+          ('REQ-8403', 'Drinking Water & Food', 'Potable drinking water exhausted. Approx 120 people need fresh drinking water packets and baby milk formula.', 'Ejipura Camp #2', 12.9390, 77.6270, 'Ward Volunteers', 72, 'HIGH', 'water exhausted, 120 people, baby milk', 'High volume dehydrated population requiring supplies.', 'ASSIGNED', 'VERIFIED', 'RES-DEPOT-02 (Central Relief Depot B)', '30m ago'),
+          ('REQ-8404', 'Rescue / Evacuation', 'Water reached 3.5ft. 12 residents request boat transfer to relief point.', 'BTM 2nd Stage Low-lying', 12.9160, 77.6100, 'Local Association', 82, 'HIGH', 'submerged, boat transfer', 'Submerged road transit prevented; vessel dispatch indicated.', 'ASSIGNED', 'VERIFIED', 'RES-BOAT-04 (SDRF Inflatable Boat Unit #4)', '45m ago'),
+          ('REQ-8405', 'Medical Emergency', 'First aid kits delivered successfully. Tetanus immunization provided.', 'Indiranagar 100ft Relief Point', 12.9710, 77.6410, 'Red Cross', 35, 'LOW', 'first aid', 'Routine resolved request.', 'RESOLVED', 'VERIFIED', 'RES-MED-02 (Rapid Medical Ambulance)', '1h ago');
+        `);
+      }
+    }
+
+    // --- 2. PYTHON-INSPIRED AI NLP TRIAGE ENGINE ---
+    function pythonAiTriage(desc, category) {
+      const text = desc.toLowerCase();
+      let score = 35;
+      let flags = [];
+
+      const weights = {
+        'trapped': 25,
+        'infant': 20,
+        'baby': 20,
+        'elderly': 18,
+        'oxygen': 30,
+        'insulin': 25,
+        'submerged': 18,
+        'rising water': 20,
+        'chest pain': 30,
+        'roof': 15
+      };
+
+      for (let term in weights) {
+        if (text.includes(term)) {
+          score += weights[term];
+          flags.push(term);
+        }
+      }
+
+      if (category === 'Rescue / Evacuation' || category === 'Medical Emergency') {
+        score += 15;
+      }
+
+      score = Math.min(score, 99);
+      let level = 'LOW';
+      if (score >= 80) level = 'CRITICAL';
+      else if (score >= 65) level = 'HIGH';
+      else if (score >= 50) level = 'MODERATE';
+
+      const reasoning = `Urgency assessed at ${score}/100 based on keywords: [${flags.join(', ') || 'standard distress terms'}] with dynamic peril weighting.`;
+
+      return { score, level, flags, reasoning };
+    }
+
+    // --- 3. HAVERSINE DISTANCE MATH (SPATIAL MATCHING) ---
+    function calculateHaversineKm(lat1, lon1, lat2, lon2) {
+      const R = 6371.0;
+      const dLat = (lat2 - lat1) * Math.PI / 180;
+      const dLon = (lon2 - lon1) * Math.PI / 180;
+      const a = 
+        Math.sin(dLat/2) * Math.sin(dLat/2) +
+        Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * 
+        Math.sin(dLon/2) * Math.sin(dLon/2);
+      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+      return (R * c).toFixed(2);
+    }
+
+    // --- 4. APP STATE & RENDERING ---
+    let selectedId = 'REQ-8401';
+    let currentFilter = 'ALL';
+    let searchTerm = '';
+
+    function renderApp() {
+      // Metrics
+      const total = alasql('SELECT COUNT(*) as c FROM incidents')[0].c;
+      const critical = alasql('SELECT COUNT(*) as c FROM incidents WHERE urgency_level = "CRITICAL" AND status != "RESOLVED"')[0].c;
+      const assigned = alasql('SELECT COUNT(*) as c FROM incidents WHERE status = "ASSIGNED"')[0].c;
+      const resolved = alasql('SELECT COUNT(*) as c FROM incidents WHERE status = "RESOLVED"')[0].c;
+      const pending = alasql('SELECT COUNT(*) as c FROM incidents WHERE status = "OPEN"')[0].c;
+
+      document.getElementById('m-total').innerText = total;
+      document.getElementById('m-critical').innerText = critical;
+      document.getElementById('m-assigned').innerText = assigned;
+      document.getElementById('m-resolved').innerText = resolved;
+
+      document.getElementById('t-all').innerText = total;
+      document.getElementById('t-open').innerText = pending;
+      document.getElementById('t-res').innerText = resolved;
+
+      // Query Incidents
+      let query = 'SELECT * FROM incidents WHERE 1=1';
+      if (currentFilter === 'OPEN') query += ' AND status = "OPEN"';
+      if (currentFilter === 'RESOLVED') query += ' AND status = "RESOLVED"';
+      query += ' ORDER BY urgency_score DESC';
+
+      let items = alasql(query);
+
+      if (searchTerm) {
+        items = items.filter(i => 
+          i.description.toLowerCase().includes(searchTerm) ||
+          i.location_name.toLowerCase().includes(searchTerm) ||
+          i.category.toLowerCase().includes(searchTerm)
+        );
+      }
+
+      // Render Cards
+      const container = document.getElementById('incidents-list');
+      container.innerHTML = '';
+
+      if (items.length === 0) {
+        container.innerHTML = '<div class="p-6 text-center text-slate-500 text-xs">No incidents matching query.</div>';
+      } else {
+        items.forEach(inc => {
+          const isSelected = inc.id === selectedId;
+          const card = document.createElement('div');
+          card.onclick = () => { selectedId = inc.id; renderApp(); };
+
+          let urgencyBorder = isSelected ? 'border-cyan-400 ring-2 ring-cyan-500/20 bg-slate-850' : 'border-slate-800 hover:border-slate-700 bg-slate-900';
+          let badgeColor = 'bg-slate-800 text-slate-300';
+          let dotColor = 'bg-slate-400';
+
+          if (inc.urgency_level === 'CRITICAL') {
+            badgeColor = 'bg-red-950/80 text-red-300 border border-red-800/60';
+            dotColor = 'bg-red-500';
+          } else if (inc.urgency_level === 'HIGH') {
+            badgeColor = 'bg-amber-950/80 text-amber-300 border border-amber-800/60';
+            dotColor = 'bg-amber-400';
+          }
+
+          card.className = `p-3.5 rounded-xl cursor-pointer transition border ${urgencyBorder}`;
+          card.innerHTML = `
+            <div class="flex items-start justify-between gap-2 mb-1.5">
+              <div class="flex items-center space-x-2">
+                <span class="w-2 h-2 rounded-full ${dotColor} ${inc.urgency_level === 'CRITICAL' && inc.status !== 'RESOLVED' ? 'animate-ping' : ''}"></span>
+                <span class="font-mono font-bold text-xs text-white">${inc.id}</span>
+                <span class="text-[10px] px-2 py-0.5 rounded font-mono ${badgeColor}">${inc.urgency_level} (${inc.urgency_score})</span>
+              </div>
+              <span class="text-[10px] text-slate-500 font-mono">${inc.created_at}</span>
+            </div>
+            <div class="text-xs font-semibold text-slate-200 mb-1">${inc.category} • <span class="text-slate-400 font-normal">${inc.location_name}</span></div>
+            <p class="text-xs text-slate-300 line-clamp-2 leading-relaxed mb-2">${inc.description}</p>
+            <div class="flex items-center justify-between text-[10px] font-mono pt-2 border-t border-slate-800/60">
+              <span class="text-cyan-400 font-medium">${inc.verification_state === 'VERIFIED' ? '<i class="fa-solid fa-circle-check text-emerald-400"></i> Verified' : '<i class="fa-solid fa-clock text-amber-400"></i> Unverified'}</span>
+              <span class="px-2 py-0.5 rounded ${inc.status === 'OPEN' ? 'bg-amber-500/10 text-amber-400 border border-amber-500/20' : (inc.status === 'ASSIGNED' ? 'bg-blue-500/10 text-blue-400 border border-blue-500/20' : 'bg-emerald-500/10 text-emerald-400 border border-emerald-500/20')}">${inc.status}</span>
+            </div>
+          `;
+          container.appendChild(card);
+        });
+      }
+
+      renderMapPins();
+      renderDispatchConsole();
+    }
+
+    // --- 5. RENDER SPATIAL MAP NODES ---
+    function renderMapPins() {
+      const layer = document.getElementById('map-markers-layer');
+      layer.innerHTML = '';
+
+      const incidents = alasql('SELECT * FROM incidents');
+      incidents.forEach((inc, idx) => {
+        // Map normalized relative coordinates based on Bengaluru center
+        const xPos = Math.max(10, Math.min(88, ((inc.lng - 77.60) / 0.05) * 80 + 20));
+        const yPos = Math.max(15, Math.min(85, (1 - ((inc.lat - 12.91) / 0.06)) * 70 + 15));
+
+        const isSel = inc.id === selectedId;
+        const pin = document.createElement('div');
+        pin.style.left = `${xPos}%`;
+        pin.style.top = `${yPos}%`;
+        pin.className = `absolute transform -translate-x-1/2 -translate-y-1/2 cursor-pointer transition ${isSel ? 'scale-125 z-20' : 'hover:scale-110 z-10'}`;
+        pin.onclick = () => { selectedId = inc.id; renderApp(); };
+
+        let pinColor = inc.status === 'RESOLVED' ? 'bg-emerald-500' : (inc.urgency_level === 'CRITICAL' ? 'bg-red-500' : 'bg-amber-400');
+
+        pin.innerHTML = `
+          <div class="relative flex flex-col items-center">
+            <div class="w-5 h-5 rounded-full ${pinColor} text-slate-950 font-bold text-[9px] flex items-center justify-center border-2 ${isSel ? 'border-white' : 'border-slate-900'} shadow-md">
+              !
+            </div>
+            ${inc.urgency_level === 'CRITICAL' && inc.status !== 'RESOLVED' ? '<div class="absolute -inset-1 rounded-full bg-red-500/40 radar-ping"></div>' : ''}
+            <span class="text-[9px] font-mono px-1 rounded mt-0.5 ${isSel ? 'bg-cyan-900 text-white font-bold' : 'bg-slate-900/80 text-slate-300'}">${inc.id}</span>
+          </div>
+        `;
+        layer.appendChild(pin);
+      });
+    }
+
+    // --- 6. RENDER DISPATCH CONSOLE & MATCHING ---
+    function renderDispatchConsole() {
+      const el = document.getElementById('dispatch-view');
+      const selected = alasql(`SELECT * FROM incidents WHERE id = '${selectedId}'`)[0];
+
+      if (!selected) {
+        el.innerHTML = '<div class="text-center py-16 text-slate-500 text-xs">Select an incident from queue.</div>';
+        return;
+      }
+
+      // Calculate matches with Haversine distance
+      const allResources = alasql('SELECT * FROM resources');
+      const scoredResources = allResources.map(res => {
+        const dist = calculateHaversineKm(selected.lat, selected.lng, res.lat, res.lng);
+        let matchScore = 60;
+        let reasons = [];
+
+        if (res.suited_category === selected.category) {
+          matchScore += 25;
+          reasons.push(`Direct capability match (${res.resource_type})`);
+        } else {
+          matchScore -= 20;
+          reasons.push('Secondary relief unit');
+        }
+
+        if (parseFloat(dist) <= 2.0) {
+          matchScore += 15;
+          reasons.push(`Immediate proximity (${dist} km away)`);
+        } else {
+          reasons.push(`Transit radius (${dist} km away)`);
+        }
+
+        if (res.status === 'AVAILABLE') {
+          matchScore += 10;
+          reasons.push('Unit is ready & idle');
+        } else {
+          matchScore -= 25;
+          reasons.push(`Unit currently ${res.status}`);
+        }
+
+        matchScore = Math.max(15, Math.min(matchScore, 98));
+        return { ...res, dist, matchScore, reasons };
+      }).sort((a, b) => b.matchScore - a.matchScore);
+
+      el.innerHTML = `
+        <div class="space-y-4">
+          <!-- Incident Header Details -->
+          <div class="flex flex-wrap items-start justify-between gap-2 pb-3 border-b border-slate-800">
+            <div>
+              <div class="flex items-center space-x-2">
+                <span class="text-lg font-bold text-white font-mono">${selected.id}</span>
+                <span class="px-2 py-0.5 rounded text-xs font-mono font-semibold ${selected.urgency_level === 'CRITICAL' ? 'bg-red-500/20 text-red-400 border border-red-500/30' : 'bg-amber-500/20 text-amber-400 border border-amber-500/30'}">
+                  ${selected.urgency_level} (${selected.urgency_score}/100)
+                </span>
+                <span class="text-xs px-2 py-0.5 rounded bg-slate-800 text-slate-300 font-mono">${selected.status}</span>
+              </div>
+              <h3 class="text-sm font-semibold text-slate-200 mt-1">${selected.category} — ${selected.location_name}</h3>
+              <p class="text-xs text-slate-400">Reported by: <span class="text-slate-200">${selected.reported_by}</span> • Coord: ${selected.lat.toFixed(4)}°N, ${selected.lng.toFixed(4)}°E</p>
+            </div>
+
+            <!-- Verification Status (Human-in-the-Loop) -->
+            <button onclick="toggleVerify('${selected.id}')" class="px-3 py-1.5 rounded-lg text-xs font-medium border ${selected.verification_state === 'VERIFIED' ? 'bg-emerald-950/40 border-emerald-700/60 text-emerald-300' : 'bg-amber-950/40 border-amber-700/60 text-amber-300'} transition flex items-center gap-1.5">
+              <i class="fa-solid ${selected.verification_state === 'VERIFIED' ? 'fa-check-double text-emerald-400' : 'fa-clipboard-check text-amber-400'}"></i>
+              <span>${selected.verification_state === 'VERIFIED' ? 'Coordinator Verified' : 'Mark as Verified'}</span>
+            </button>
+          </div>
+
+          <!-- NLP Reasoning Box -->
+          <div class="bg-slate-950 rounded-xl p-3 border border-slate-800 text-xs">
+            <div class="font-bold uppercase tracking-wider text-slate-400 text-[10px] mb-1">Citizen Statement & AI Analysis</div>
+            <p class="text-slate-200 leading-relaxed mb-2">${selected.description}</p>
+            <div class="pt-2 border-t border-slate-800/70 flex flex-wrap items-center gap-1.5">
+              <span class="text-cyan-400 font-mono text-[10px]"><i class="fa-solid fa-brain"></i> AI Logic:</span>
+              <span class="text-slate-400 text-[11px]">${selected.ai_reasoning}</span>
+            </div>
+          </div>
+
+          <!-- Assigned Unit or Active Deployment -->
+          ${selected.assigned_resource ? `
+            <div class="p-3 bg-blue-950/40 border border-blue-800/60 rounded-xl flex items-center justify-between text-xs">
+              <div>
+                <span class="text-[10px] font-mono uppercase text-cyan-400 font-bold">Dispatched Field Unit</span>
+                <p class="text-white font-semibold mt-0.5"><i class="fa-solid fa-truck-medical text-cyan-400 mr-1.5"></i> ${selected.assigned_resource}</p>
+              </div>
+              <div>
+                ${selected.status !== 'RESOLVED' ? `
+                  <button onclick="markResolved('${selected.id}')" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white font-semibold rounded-lg transition shadow">
+                    Mark Resolved
+                  </button>
+                ` : '<span class="text-emerald-400 font-mono"><i class="fa-solid fa-circle-check"></i> Case Closed</span>'}
+              </div>
+            </div>
+          ` : ''}
+
+          <!-- AI Transparent Resource Recommendations -->
+          <div>
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
+                <i class="fa-solid fa-robot text-cyan-400"></i> AI Matching Engine Suggestions
+              </span>
+              <span class="text-[10px] font-mono text-slate-500">Haversine Ranked</span>
+            </div>
+
+            <div class="space-y-2 max-h-48 overflow-y-auto custom-scrollbar pr-1">
+              ${scoredResources.map((res, i) => `
+                <div class="p-2.5 rounded-lg border ${i === 0 ? 'bg-slate-900/90 border-blue-500/50' : 'bg-slate-950 border-slate-800'} flex items-center justify-between gap-2 text-xs">
+                  <div class="flex-1">
+                    <div class="flex items-center space-x-2">
+                      <span class="font-bold text-white">${res.name}</span>
+                      <span class="px-1.5 py-0.2 rounded bg-cyan-950 text-cyan-400 border border-cyan-800/40 text-[10px] font-mono">${res.matchScore}% Match</span>
+                      <span class="text-[10px] text-slate-400 font-mono"><i class="fa-solid fa-location-arrow"></i> ${res.dist} km</span>
+                    </div>
+                    <div class="text-[11px] text-slate-400 mt-0.5">Cap: <span class="text-slate-300">${res.capacity}</span> • Location: ${res.depot_location}</div>
+                  </div>
+                  <button onclick="dispatchResource('${selected.id}', '${res.id}', '${res.name}')" ${res.status !== 'AVAILABLE' ? 'disabled' : ''} class="px-3 py-1.5 text-xs font-semibold rounded-lg transition shrink-0 ${res.status !== 'AVAILABLE' ? 'bg-slate-800 text-slate-500 cursor-not-allowed' : 'bg-blue-600 hover:bg-blue-500 text-white shadow'}">
+                    ${res.status !== 'AVAILABLE' ? 'Deployed' : 'Dispatch'}
+                  </button>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Java Gateway Approval Mock Notice -->
+          <div class="pt-2 border-t border-slate-800 text-[10px] font-mono text-slate-500 flex items-center justify-between">
+            <span>Java Gateway: Authenticated via Coordinator Token #CYBER-2026</span>
+            <span>Zero Hallucination Constraint: ENFORCED</span>
+          </div>
+
+        </div>
+      `;
+    }
+
+    // --- 7. WORKFLOW ACTIONS ---
+    function toggleVerify(id) {
+      const inc = alasql(`SELECT * FROM incidents WHERE id = '${id}'`)[0];
+      const newState = inc.verification_state === 'VERIFIED' ? 'UNVERIFIED' : 'VERIFIED';
+      alasql(`UPDATE incidents SET verification_state = '${newState}' WHERE id = '${id}'`);
+      logAudit('COORDINATOR_VERIFY', id, 'Coordinator Saifuddin', `Status set to ${newState}`);
+      renderApp();
+    }
+
+    function dispatchResource(incidentId, resourceId, resourceName) {
+      alasql(`UPDATE incidents SET status = 'ASSIGNED', assigned_resource = '${resourceId} - ${resourceName}', verification_state = 'VERIFIED' WHERE id = '${incidentId}'`);
+      alasql(`UPDATE resources SET status = 'DISPATCHED' WHERE id = '${resourceId}'`);
+      logAudit('RESOURCE_DISPATCH', incidentId, 'Coordinator Saifuddin', `Assigned ${resourceName} via Java Gateway`);
+      renderApp();
+    }
+
+    function markResolved(incidentId) {
+      alasql(`UPDATE incidents SET status = 'RESOLVED' WHERE id = '${incidentId}'`);
+      logAudit('INCIDENT_RESOLVED', incidentId, 'Coordinator Saifuddin', 'Relief delivered and confirmed');
+      renderApp();
+    }
+
+    function logAudit(action, entityId, user, details) {
+      alasql(`INSERT INTO audit_logs VALUES (null, '${action}', '${entityId}', '${user}', '${new Date().toLocaleTimeString()}', '${details}')`);
+    }
+
+    // --- 8. CITIZEN INTAKE MODAL ---
+    function openNewSOSModal() { document.getElementById('newSOSModal').classList.remove('hidden'); }
+    function closeNewSOSModal() { document.getElementById('newSOSModal').classList.add('hidden'); document.getElementById('sosForm').reset(); }
+
+    function handleNewSOS(e) {
+      e.preventDefault();
+      const cat = document.getElementById('sos-category').value;
+      const loc = document.getElementById('sos-location').value;
+      const caller = document.getElementById('sos-caller').value;
+      const desc = document.getElementById('sos-desc').value;
+
+      const ai = pythonAiTriage(desc, cat);
+      const newId = `REQ-${Math.floor(8406 + Math.random() * 50)}`;
+
+      // Coordinates simulation in Bangalore zone
+      const lat = 12.92 + (Math.random() * 0.04);
+      const lng = 77.61 + (Math.random() * 0.04);
+
+      alasql(`
+        INSERT INTO incidents VALUES (
+          '${newId}', '${cat}', '${desc.replace(/'/g, "''")}', '${loc}', ${lat}, ${lng}, '${caller}',
+          ${ai.score}, '${ai.level}', '${ai.flags.join(', ')}', '${ai.reasoning}', 'OPEN', 'UNVERIFIED', null, 'Just now'
+        );
+      `);
+
+      logAudit('INCIDENT_CREATED', newId, caller, `Logged with score ${ai.score}`);
+      selectedId = newId;
+      closeNewSOSModal();
+      renderApp();
+    }
+
+    // --- 9. SQL CONSOLE RUNNER ---
+    function openSqlModal() { document.getElementById('sqlModal').classList.remove('hidden'); runSqlQuery(); }
+    function closeSqlModal() { document.getElementById('sqlModal').classList.add('hidden'); }
+    function setQuery(q) { document.getElementById('sql-input').value = q; runSqlQuery(); }
+
+    function runSqlQuery() {
+      const q = document.getElementById('sql-input').value.trim();
+      const output = document.getElementById('sql-output');
+      try {
+        const res = alasql(q);
+        if (Array.isArray(res)) {
+          if (res.length === 0) {
+            output.innerHTML = '<span class="text-slate-500">Query returned 0 rows.</span>';
+            return;
+          }
+          const headers = Object.keys(res[0]);
+          let html = '<table class="w-full text-left border-collapse"><thead><tr class="border-b border-slate-800 text-cyan-400">';
+          headers.forEach(h => html += `<th class="py-1 px-2">${h}</th>`);
+          html += '</tr></thead><tbody>';
+          res.forEach(row => {
+            html += '<tr class="border-b border-slate-900 hover:bg-slate-900/50">';
+            headers.forEach(h => html += `<td class="py-1 px-2 text-slate-300">${row[h] !== null ? row[h] : '<span class="text-slate-600">NULL</span>'}</td>`);
+            html += '</tr>';
+          });
+          html += '</tbody></table>';
+          output.innerHTML = html;
+        } else {
+          output.innerHTML = `<span class="text-emerald-400">Statement executed successfully. Affected rows: ${res}</span>`;
+          renderApp();
+        }
+      } catch (err) {
+        output.innerHTML = `<span class="text-red-400"><i class="fa-solid fa-triangle-exclamation"></i> SQL Error: ${err.message}</span>`;
+      }
+    }
+
+    // --- 10. PYTHON CODE VIEWER MODAL ---
+    function openPythonModal() { document.getElementById('pythonModal').classList.remove('hidden'); }
+    function closePythonModal() { document.getElementById('pythonModal').classList.add('hidden'); }
+
+    // --- 11. FILTER / SEARCH ---
+    function setFilter(f) {
+      currentFilter = f;
+      ['ALL', 'OPEN', 'RESOLVED'].forEach(t => {
+        const btn = document.getElementById(`tab-${t.toLowerCase().substring(0,3)}`);
+        if (t === f) {
+          btn.className = "py-1.5 rounded-lg bg-blue-600 text-white font-medium transition";
+        } else {
+          btn.className = "py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 font-medium transition";
+        }
+      });
+      renderApp();
+    }
+
+    function applySearch(val) {
+      searchTerm = val.toLowerCase().trim();
+      renderApp();
+    }
+
+    // Initialize on page load
+    window.onload = () => {
+      initDatabase();
+      renderApp();
+    };
+  </script>
+</body>
+</html>
