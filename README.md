@@ -55,4 +55,7 @@ RESCUEGRID AI — Right Help. Right Place. Right Time.
 
 ### Emergency Request and Resource Details
 ![Emergency Resource Details](<Screenshot 2027-01-01 175845.png>)
+## Live Demo
+
+🚀 [Explore RESCUEGRID AI](https://mohamedsaifuddin63-prog.github.io/RESCUEGRID-AI/)
 
